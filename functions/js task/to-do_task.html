@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do App</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial;
+        background: linear-gradient(135deg, #6433eb, #461eb6);
+      }
+
+      .card {
+        width: 500px;
+        border-radius: 10px;
+        background-color: white;
+        overflow: hidden;
+      }
+      .card_header {
+        color: white;
+        background: linear-gradient(135deg, #6636eb, #461eb6);
+        padding: 20px;
+      }
+      .card .card_header h2 {
+        text-align: center;
+      }
+      .card .card_header p {
+        text-align: center;
+      }
+      .tasks {
+        min-height: 270px;
+        padding: 15px;
+      }
+      .tasks p {
+        text-align: center;
+        color: gray;
+      }
+      .card_footer {
+        display: flex;
+        gap: 10px;
+        padding: 15px;
+        background-color: whitesmoke;
+      }
+      .card_footer input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        font-size: 15px;
+        border-radius: 10px;
+      }
+      .card_footer input:focus {
+        border: 2px solid #7b4dff;
+        outline: none;
+      }
+      .add_button {
+        padding: 13px 48px;
+        font-size: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        background-color: #7b4dff;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .task_item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        background-color: whitesmoke;
+      }
+
+      .task_item input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        border: 2px solid #ccc;
+        border-radius: 4px;
+        background-color: white;
+      }
+      .task_item.active_edit {
+        border: 2px solid #7b4dff;
+      }
+      .task_item.active_edit input[type="checkbox"] {
+        border: 2px solid #7b4dff;
+        border-radius: 3px;
+      }
+      .task_item span {
+        flex: 1;
+        margin-left: 10px;
+      }
+
+      .task_item button {
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 16px;
+        color: #7b4dff;
+      }
+      .task_item button + button {
+        margin-left: 16px;
+      }
+      #taskCount {
+        margin-top: 10px;
+      }
+      .card_header p {
+        margin-bottom: 3px;
+      }
+      .editing {
+        border: 2px solid #7b4dff;
+        border-radius: 6px;
+        padding: 6px 10px;
+        outline: none;
+      }
+      .task_item .save_btn {
+        padding: 7px 16px;
+        background: #19b853;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-left: 6px;
+        font-size: 14px;
+      }
+      .task_item .cancel_btn {
+        padding: 7px 16px;
+        background: rgb(228, 226, 226);
+        border-radius: 6px;
+        cursor: pointer;
+        margin-left: 4px;
+        color: #333;
+        font-size: 14px;
+      }
+      .empty_state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 240px;
+        color: #ccc;
+      }
+
+      .empty_state i {
+        font-size: 65px;
+        margin-bottom: 12px;
+      }
+
+      .empty_state p {
+        color: #aaa;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="card_header">
+        <h2>My Tasks</h2>
+        <p>Stay organized and productive</p>
+        <p id="taskCount">0 tasks</p>
+      </div>
+
+      <div class="tasks" id="tasksList">
+        <div id="emptyState" class="empty_state">
+          <i class="fa-regular fa-square-check"></i>
+          <p>No tasks yet. Add one to get started!</p>
+        </div>
+      </div>
+
+      <div class="card_footer">
+        <input type="text" placeholder="Add a new task..." id="type_task" />
+        <button class="add_button" onclick="addTask()">+</button>
+      </div>
+    </div>
+
+    <script>
+      let taskCount = 0;
+      function addTask() {
+        const taskInput = document.getElementById("type_task");
+        const taskValue = taskInput.value;
+        if (taskValue === "") {
+          alert("Please enter your task");
+          return;
+        }
+        const tasksList = document.getElementById("tasksList");
+        const taskItem = document.createElement("div");
+        taskItem.classList.add("task_item");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.addEventListener("change", function () {
+          if (checkbox.checked) {
+            taskItem.style.textDecoration = "line-through";
+            taskItem.style.color = "gray";
+          } else {
+            taskItem.style.textDecoration = "none";
+            taskItem.style.color = "black";
+          }
+        });
+        const taskText = document.createElement("span");
+        taskText.textContent = taskValue;
+        const editBtn = document.createElement("button");
+        editBtn.innerHTML = '<i class="fa-regular fa-pen-to-square"></i>';
+        editBtn.addEventListener("click", function () {
+          taskItem.classList.add("active_edit");
+          const oldText = taskText.textContent;
+          taskText.contentEditable = "true";
+          taskText.classList.add("editing");
+          taskText.focus();
+          const saveBtn = document.createElement("button");
+          saveBtn.textContent = "Save";
+          saveBtn.className = "save_btn";
+          const cancelBtn = document.createElement("button");
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.className = "cancel_btn";
+          editBtn.style.display = "none";
+          deleteBtn.style.display = "none";
+          taskItem.appendChild(saveBtn);
+          taskItem.appendChild(cancelBtn);
+          function stopEditing() {
+            taskItem.classList.remove("active_edit");
+            taskText.contentEditable = "false";
+            taskText.classList.remove("editing");
+            editBtn.style.display = "";
+            deleteBtn.style.display = "";
+            saveBtn.remove();
+            cancelBtn.remove();
+          }
+          saveBtn.addEventListener("click", stopEditing);
+          cancelBtn.addEventListener("click", function () {
+            taskText.textContent = oldText;
+            stopEditing();
+          });
+        });
+        const deleteBtn = document.createElement("button");
+        deleteBtn.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+        deleteBtn.addEventListener("click", function () {
+          let confirmDelete = confirm(
+            "Are you sure you want to delete this task?",
+          );
+          if (confirmDelete) {
+            taskItem.remove();
+            taskCount--;
+            document.getElementById("taskCount").textContent =
+              taskCount + " tasks";
+          }
+        });
+        taskItem.appendChild(checkbox);
+        taskItem.appendChild(taskText);
+        taskItem.appendChild(editBtn);
+        taskItem.appendChild(deleteBtn);
+        tasksList.appendChild(taskItem);
+        taskInput.value = "";
+        const emptyText = document.getElementById("emptyState");
+        if (emptyText) {
+          emptyText.remove();
+        }
+        taskCount++;
+        document.getElementById("taskCount").textContent = taskCount + " tasks";
+      }
+    </script>
+  </body>
+</html>
